@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-eWh+tat1N5H/YJ32a4kM96+Ge+EtkzHyoa+2XcWECR4='; style-src 'sha256-o2vz4TJYDWL0u5tLJWp5dyK2l1Jto0by3aiyBYSIrDM='; img-src 'self' data:; manifest-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-DiHprjRZjejuHIkQnZ8VyGgbHsAHGEDDge53MUHvEtc='; style-src 'sha256-pn5yeFQSyAZAAsR+vcV1D/KPInoD1q4yzIH3XJuApPo='; img-src 'self' data:; media-src 'self' blob: mediastream:; manifest-src 'self'; connect-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#18222E">
@@ -30,6 +30,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 :focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .offscreen{position:fixed;left:-9999px;top:0}
+.muted{color:var(--slate)}
 
 /* Lock screen: the safe keypad */
 .lock{position:fixed;inset:0;z-index:20;background:var(--ink);color:#fff;display:grid;place-items:center;
@@ -52,14 +53,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .key.util:active{background:rgba(255,255,255,.08);color:#fff}
 .key:disabled{opacity:.3;cursor:default;background:transparent;color:#fff}
 .key svg{width:26px;height:26px}
-.lock-links{margin-top:24px;min-height:24px;display:flex;gap:20px}
+.lock-links{margin-top:24px;min-height:24px;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 22px}
 .lock .linkbtn{color:#D9BE7E}
 .shake{animation:shake .38s}
 @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
 @media (max-height:660px){.keypad{grid-template-columns:repeat(3,62px);gap:12px 24px}.key{width:62px;height:62px;font-size:25px}.lock-prompt{margin-bottom:18px}}
 
 /* App */
-.app{max-width:880px;margin:0 auto;padding:18px 20px 96px}
+.app{max-width:900px;margin:0 auto;padding:18px 20px 96px}
 .top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px;padding:6px 0 18px}
 .brand{display:flex;align-items:baseline;gap:10px}
 .brand svg{width:26px;height:26px;align-self:center}
@@ -69,6 +70,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 14px;font-size:15px;font-weight:500;
   line-height:1.3;min-height:40px;white-space:nowrap}
 .btn:hover{border-color:var(--line-2)}
+.btn:disabled{opacity:.45;cursor:default}
 .btn.primary{background:var(--ink);border-color:var(--ink);color:#fff}
 .btn.primary:hover{background:var(--ink-2)}
 .btn.ghost{background:transparent;border-color:transparent;color:var(--slate)}
@@ -79,10 +81,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .linkbtn{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;font-weight:500;color:var(--brass-deep)}
 input,textarea,select{font:inherit;color:inherit;border:1px solid var(--line);border-radius:8px;background:var(--surface);
   padding:9px 12px;min-height:42px;width:100%}
-input:focus,textarea:focus{outline:2px solid var(--brass);outline-offset:-1px}
+select{padding-right:8px;cursor:pointer}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--brass);outline-offset:-1px}
 textarea{resize:vertical;min-height:84px;line-height:1.45}
+input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--ink);flex:none}
 .toolbar{display:flex;gap:10px;margin-bottom:14px}
-.toolbar input{flex:1;min-width:0}
+.toolbar #search{flex:1;min-width:0}
+.toolbar select{width:auto;flex:none}
 .note{background:var(--brass-tint);border-radius:8px;padding:10px 14px;font-size:14.5px;margin:0 0 14px;color:#4A3B14}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 12px;font-size:14px;color:var(--slate);min-height:30px}
@@ -90,17 +95,20 @@ textarea{resize:vertical;min-height:84px;line-height:1.45}
 .chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
 .list{list-style:none;margin:0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 .row + .row{border-top:1px solid var(--line)}
-.row-head{width:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 9.5em;grid-template-areas:"name user tag";
-  gap:4px 16px;align-items:center;text-align:left;background:none;border:0;padding:13px 18px;border-radius:0}
+.row-head{width:100%;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 9.5em;
+  grid-template-areas:"name login tag" "site login tag";gap:0 16px;align-items:center;text-align:left;
+  background:none;border:0;padding:12px 18px;border-radius:0}
+.row-head.nosite{grid-template-areas:"name login tag" "name login tag"}
 .row-head:hover,.row-head[aria-expanded="true"]{background:var(--wash)}
 .r-name{grid-area:name;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.r-user{grid-area:user;color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r-site{grid-area:site;font-size:13.5px;color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r-login{grid-area:login;color:var(--slate);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .r-tag{grid-area:tag;justify-self:end}
 .tag{display:inline-block;font-size:13px;color:var(--brass-deep);background:var(--brass-tint);border-radius:999px;padding:1px 10px;
   white-space:nowrap;max-width:9.5em;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
-.row-detail{padding:2px 18px 16px;background:var(--wash)}
-.fields{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px 16px;margin:0 0 16px;align-items:baseline}
-.fields dt{color:var(--slate);font-size:14px}
+.row-detail{padding:4px 18px 16px;background:var(--wash)}
+.fields{display:grid;grid-template-columns:128px minmax(0,1fr);gap:10px 16px;margin:0 0 16px;align-items:baseline}
+.fields dt{color:var(--slate);font-size:14px;overflow-wrap:anywhere}
 .fields dd{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px;min-width:0}
 .val{overflow-wrap:anywhere;min-width:0}
 .mono{font-family:var(--mono);font-size:15px;letter-spacing:.02em}
@@ -115,8 +123,11 @@ textarea{resize:vertical;min-height:84px;line-height:1.45}
 .nomatch{padding:22px 18px;color:var(--slate);background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:0}
 @media (max-width:600px){
   .app{padding:12px 14px 96px}
-  .row-head{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name tag" "user tag";padding:12px 14px}
-  .r-user{font-size:14px}
+  .toolbar{flex-wrap:wrap}
+  .toolbar #search{flex-basis:100%}
+  .toolbar select{flex:1;min-width:0}
+  .row-head,.row-head.nosite{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name tag" "login tag" "site tag";padding:11px 14px}
+  .r-login{font-size:14px}
   .row-detail{padding:2px 14px 14px}
   .fields{grid-template-columns:1fr;gap:2px}
   .fields dd{margin-bottom:10px}
@@ -124,23 +135,70 @@ textarea{resize:vertical;min-height:84px;line-height:1.45}
 }
 
 /* Dialogs */
-dialog{border:0;border-radius:14px;padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);
+dialog{border:0;border-radius:14px;padding:0;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;
   color:var(--ink);background:var(--surface);box-shadow:0 24px 60px rgba(24,34,46,.3)}
 dialog::backdrop{background:rgba(24,34,46,.55)}
 .dlg{padding:22px 22px 18px}
 .dlg h2{font-size:19px;margin:0 0 16px;font-weight:650}
-.field{margin-bottom:14px}
-.field label{display:block;font-size:14px;font-weight:500;margin-bottom:5px}
-.field .hint{font-size:13px;color:var(--slate);margin:5px 0 0}
-.pw-wrap{display:flex;gap:6px}
-.pw-wrap input{flex:1;min-width:0}
+.field{margin:0 0 14px;padding:0;border:0;min-width:0}
+.field > label,.field legend{display:block;font-size:14px;font-weight:500;margin-bottom:5px;padding:0}
+.hint{font-size:13.5px;color:var(--slate);margin:0 0 10px}
+.check{display:flex;align-items:center;gap:10px;font-size:15px;margin:-4px 0 14px;cursor:pointer;width:max-content;max-width:100%}
+.pw-wrap,.inline-add{display:flex;gap:6px}
+.pw-wrap input,.inline-add input{flex:1;min-width:0}
+.inline-add{margin-top:8px}
 .dlg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
 .err-text{color:var(--danger);font-size:14px;margin:6px 0 0}
+.drow{display:grid;grid-template-columns:11em minmax(0,1fr);gap:6px 8px;padding:10px 0;border-top:1px solid var(--line)}
+.drow:first-child{border-top:0;padding-top:0}
+.dlabel-wrap{display:flex;flex-direction:column;gap:6px}
+.dval{min-height:42px;resize:vertical}
+.drow-tools{grid-column:2;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dhide{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--slate);cursor:pointer}
+#detailRows:empty{display:none}
+#detailRows{margin-bottom:10px}
+@media (max-width:600px){.drow{grid-template-columns:1fr}.drow-tools{grid-column:1}}
 .set-sec{border-top:1px solid var(--line);padding:16px 0}
 .set-sec:first-of-type{border-top:0;padding-top:0}
 .set-sec h3{font-size:16px;margin:0 0 4px;font-weight:600}
 .set-sec p{margin:0 0 12px;color:var(--slate);font-size:14.5px}
 .set-sec .btns{display:flex;gap:8px;flex-wrap:wrap}
+.set-sec .btns + .btns{margin-top:8px}
+.cat-list{list-style:none;margin:0 0 4px;padding:0}
+.cat-list li{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.cat-list li:first-child{border-top:0}
+.cat-list li span:first-child{font-weight:500}
+.cat-list li .btn{margin-left:auto}
+
+/* QR show + scan */
+.qr-stage{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:6px}
+.qr-stage canvas{display:block;image-rendering:pixelated;border-radius:6px;border:1px solid var(--line)}
+.qr-count{font-size:15px;font-weight:500;margin:0}
+.qr-ctrls{display:flex;gap:8px}
+.warn{background:var(--brass-tint);color:#4A3B14;border-radius:8px;padding:9px 12px;font-size:14px;margin:12px 0 0}
+.scan-box{position:relative;width:100%;max-width:360px;aspect-ratio:1;margin:0 auto 12px;border-radius:12px;overflow:hidden;background:var(--ink)}
+.scan-box video{width:100%;height:100%;object-fit:cover;display:block}
+.scan-box::after{content:"";position:absolute;inset:14%;border:2px solid rgba(201,162,74,.9);border-radius:10px;pointer-events:none}
+.scan-status{text-align:center;font-size:15px;min-height:3em;margin:0 0 6px}
+
+/* Printable QR sheet */
+.sheet{position:fixed;inset:0;z-index:40;background:#fff;color:#000;overflow:auto;padding:24px 20px 60px}
+.sheet-tools{display:flex;gap:8px;justify-content:flex-end;max-width:820px;margin:0 auto 12px}
+.sheet-body{max-width:820px;margin:0 auto}
+.sheet-body h1{font-size:22px;margin:0 0 6px}
+.sheet-body p{margin:0 0 8px;max-width:70ch}
+.sheet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:18px}
+.sheet-grid figure{margin:0;break-inside:avoid;text-align:center}
+.sheet-grid canvas{image-rendering:pixelated;max-width:100%}
+.sheet-grid figcaption{font-size:14px;margin-top:4px}
+@media print{
+  body{background:#fff}
+  body > *:not(#printSheet){display:none !important}
+  .sheet{position:static;padding:0;overflow:visible}
+  .sheet-tools{display:none}
+  .sheet-grid{grid-template-columns:repeat(3,1fr)}
+  .sheet-grid canvas{width:5.4cm !important;height:5.4cm !important}
+}
 
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--ink);color:#fff;
   padding:10px 16px;border-radius:10px;font-size:14.5px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:50;max-width:calc(100vw - 32px)}
@@ -173,7 +231,8 @@ dialog::backdrop{background:rgba(24,34,46,.55)}
       <button class="key util" data-k="back" type="button" aria-label="Delete last digit"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M9 6h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-6-7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12.5 10l5 6m0-6l-5 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
     </div>
     <div class="lock-links">
-      <button id="restoreFromLock" class="linkbtn" type="button" hidden>Restore from a backup</button>
+      <button id="restoreFromLock" class="linkbtn" type="button" hidden>Restore from file</button>
+      <button id="scanFromLock" class="linkbtn" type="button" hidden>Scan QR code</button>
       <button id="cancelChange" class="linkbtn" type="button" hidden>Cancel</button>
     </div>
   </div>
@@ -193,6 +252,12 @@ dialog::backdrop{background:rgba(24,34,46,.55)}
   </header>
   <div class="toolbar">
     <input id="search" type="search" placeholder="Search accounts" aria-label="Search accounts" autocomplete="off" spellcheck="false">
+    <select id="sort" aria-label="Sort accounts">
+      <option value="name">Name A–Z</option>
+      <option value="name-desc">Name Z–A</option>
+      <option value="site">Website or tool A–Z</option>
+      <option value="updated">Recently updated</option>
+    </select>
     <button id="addBtn" class="btn primary" type="button">Add account</button>
   </div>
   <p id="backupNote" class="note" hidden>Some changes aren't in a backup yet. <button id="backupNow" class="linkbtn" type="button">Download backup</button></p>
@@ -215,7 +280,12 @@ dialog::backdrop{background:rgba(24,34,46,.55)}
       <p id="nameErr" class="err-text" hidden>Give the account a name so you can find it later.</p>
     </div>
     <div class="field">
-      <label for="fUser">Username or email</label>
+      <label for="fEmail">Email</label>
+      <input id="fEmail" inputmode="email" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </div>
+    <label class="check"><input id="fSame" type="checkbox"> Username is the same as email</label>
+    <div id="userField" class="field">
+      <label for="fUser">Username</label>
       <input id="fUser" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
     </div>
     <div class="field">
@@ -227,17 +297,26 @@ dialog::backdrop{background:rgba(24,34,46,.55)}
       </div>
     </div>
     <div class="field">
-      <label for="fUrl">Website</label>
-      <input id="fUrl" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="chase.com">
+      <label for="fUrl">Website or tool</label>
+      <input id="fUrl" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="chase.com or QuickBooks Desktop">
     </div>
     <div class="field">
       <label for="fCat">Category</label>
-      <input id="fCat" list="catList" autocomplete="off" placeholder="Banking, Email, Work…">
-      <datalist id="catList"></datalist>
+      <select id="fCat"></select>
+      <div id="newCatRow" class="inline-add" hidden>
+        <input id="fCatNew" autocomplete="off" placeholder="New category name" aria-label="New category name">
+        <button id="addCatBtn" class="btn" type="button">Add</button>
+      </div>
     </div>
+    <fieldset class="field">
+      <legend>Extra details</legend>
+      <p class="hint">Security questions and answers, backup codes, secret keys, PINs, hints. Hidden ones stay masked until you choose Show.</p>
+      <div id="detailRows"></div>
+      <button id="addDetail" class="btn small" type="button">Add detail</button>
+    </fieldset>
     <div class="field">
       <label for="fNotes">Notes</label>
-      <textarea id="fNotes" placeholder="PIN, security questions, account number, anything else"></textarea>
+      <textarea id="fNotes" placeholder="Anything else worth remembering"></textarea>
     </div>
     <div class="dlg-actions">
       <button id="editCancel" class="btn" type="button">Cancel</button>
@@ -251,16 +330,29 @@ dialog::backdrop{background:rgba(24,34,46,.55)}
     <h2 id="setTitle">Backup &amp; settings</h2>
     <section class="set-sec">
       <h3>Backup</h3>
-      <p>Your accounts are saved only in this browser. A backup is an encrypted file you can keep somewhere safe or use to move everything to another device. It opens with the passcode in use when you made it.</p>
+      <p>Your accounts are saved only in this browser. Keep a copy, or move everything to another device, with an encrypted file or QR codes. Either one opens with the passcode in use when you made it.</p>
       <p id="lastBackup"></p>
       <div class="btns">
-        <button id="dlBackup" class="btn primary" type="button">Download backup</button>
-        <button id="restoreBtn" class="btn" type="button">Restore from backup</button>
+        <button id="dlBackup" class="btn primary" type="button">Download backup file</button>
+        <button id="showQrBtn" class="btn" type="button">Show QR code</button>
+      </div>
+      <div class="btns">
+        <button id="restoreBtn" class="btn" type="button">Restore from file</button>
+        <button id="scanBtn" class="btn" type="button">Scan QR code</button>
+      </div>
+    </section>
+    <section class="set-sec">
+      <h3>Categories</h3>
+      <p>Add your own to use alongside Banking, Email, Work and the rest.</p>
+      <ul id="catManage" class="cat-list"></ul>
+      <div class="inline-add">
+        <input id="setCatNew" autocomplete="off" placeholder="New category name" aria-label="New category name">
+        <button id="setCatAdd" class="btn" type="button">Add category</button>
       </div>
     </section>
     <section class="set-sec">
       <h3>Passcode</h3>
-      <p>The page locks itself after 5 minutes without use.</p>
+      <p>The page locks itself after 1 minute without use.</p>
       <div class="btns"><button id="changePin" class="btn" type="button">Change passcode</button></div>
     </section>
     <section class="set-sec">
@@ -272,23 +364,72 @@ dialog::backdrop{background:rgba(24,34,46,.55)}
   </div>
 </dialog>
 
+<dialog id="qrDlg" aria-labelledby="qrTitle">
+  <div class="dlg">
+    <h2 id="qrTitle">Show QR code</h2>
+    <div class="qr-stage">
+      <canvas id="qrCanvas" aria-label="QR code backup"></canvas>
+      <p id="qrCount" class="qr-count"></p>
+      <div id="qrCtrls" class="qr-ctrls">
+        <button id="qrPause" class="btn small" type="button">Pause</button>
+        <button id="qrNext" class="btn small" type="button">Next code</button>
+      </div>
+    </div>
+    <p id="qrHelp" class="hint"></p>
+    <p class="warn">Anyone who photographs these codes gets a copy of your encrypted vault. Show them only to your own devices.</p>
+    <div class="dlg-actions">
+      <button id="qrPrint" class="btn" type="button">Print or save as PDF</button>
+      <button id="qrDone" class="btn primary" type="button">Done</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="scanDlg" aria-labelledby="scanTitle">
+  <div class="dlg">
+    <h2 id="scanTitle">Scan QR code</h2>
+    <div class="scan-box"><video id="scanVideo" playsinline muted autoplay></video></div>
+    <p id="scanStatus" class="scan-status" role="status" aria-live="polite"></p>
+    <div class="dlg-actions">
+      <button id="scanPhoto" class="btn" type="button">Use a photo instead</button>
+      <button id="scanCancel" class="btn" type="button">Cancel</button>
+    </div>
+  </div>
+</dialog>
+
+<div id="printSheet" class="sheet" hidden>
+  <div class="sheet-tools">
+    <button id="sheetPrint" class="btn primary" type="button">Print or save as PDF</button>
+    <button id="sheetClose" class="btn" type="button">Close</button>
+  </div>
+  <div id="sheetBody" class="sheet-body"></div>
+</div>
+
 <input id="restoreFile" type="file" accept=".json,application/json" hidden>
+<input id="photoFile" type="file" accept="image/*" multiple hidden>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 (() => {
 'use strict';
-const KEY = 'passvault.v1', META = 'passvault.meta', FAILS = 'passvault.fails';
-const ITER = 600000, PIN_LEN = 6, IDLE_MS = 5 * 60 * 1000, FREE_TRIES = 5;
+const KEY = 'passvault.v1', META = 'passvault.meta', FAILS = 'passvault.fails', QRP = 'passvault.qrparts';
+const ITER = 600000, PIN_LEN = 6, IDLE_MS = 60 * 1000, FREE_TRIES = 5;
 const DEFAULT_CATS = ['Banking', 'Bills & utilities', 'Email', 'Shopping', 'Social', 'Work', 'Other'];
+const DETAIL_LABELS = ['Security question', 'Security answer', 'PIN', 'Secret key', 'Backup codes', 'Hint', 'Account number', 'Recovery email', 'Recovery phone'];
+const SENSITIVE = new Set(['Security answer', 'PIN', 'Secret key', 'Backup codes', 'Account number']);
+const QR_CHUNK = 400, QR_FRAME_MS = 900;
+const LIBS = {
+  qrcode: { src: 'lib/qrcode.min.js', integrity: 'sha384-0ctzoUhDEzXm2rU65RcWw9YCmo/+b1EB+vs6WOm230Se+VqOIL7mSFRz4+jdVFA8', global: 'qrcode' },
+  jsqr: { src: 'lib/jsqr.min.js', integrity: 'sha384-KqvW6aBI9SY0e0gaYJh2UW8YgfGMOR6dRCG8sD1u5qROgWz1BPA6XSIEzf3qKTS8', global: 'jsQR' }
+};
 const enc = new TextEncoder(), dec = new TextDecoder();
 const $ = id => document.getElementById(id);
+const cmp = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numeric: true });
 
 const S = {
   key: null, salt: null, iter: ITER, data: null,
   mode: 'unlock', entry: '', tmp: '', busy: false,
-  open: new Set(), revealed: new Set(), filter: 'All', editing: null,
-  lastActive: Date.now(), lockTimer: null
+  open: new Set(), revealed: new Set(), filter: 'All', editing: null, sort: 'name',
+  lastActive: Date.now(), qr: null, scan: { stream: null, timer: null, finishing: false }, keepAlive: null
 };
 
 /* ---------- storage ---------- */
@@ -298,15 +439,15 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch {} }
 };
 const readJSON = k => { try { return JSON.parse(store.get(k)); } catch { return null; } };
-const meta = () => Object.assign({ lastBackup: null, dirty: false }, readJSON(META) || {});
-const setMeta = m => { try { store.set(META, JSON.stringify(m)); } catch {} };
+const meta = () => Object.assign({ lastBackup: null, dirty: false, sort: 'name' }, readJSON(META) || {});
+const setMeta = patch => { try { store.set(META, JSON.stringify(Object.assign(meta(), patch))); } catch {} };
 function storageWorks() {
   try { localStorage.setItem('passvault.t', '1'); localStorage.removeItem('passvault.t'); return true; } catch { return false; }
 }
 
-/* ---------- crypto ---------- */
+/* ---------- encoding + compression ---------- */
 function toB64(buf) {
-  const u8 = new Uint8Array(buf); let s = '';
+  const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf); let s = '';
   for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
   return btoa(s);
 }
@@ -315,43 +456,95 @@ function fromB64(s) {
   for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
   return u8;
 }
+const toB64url = u8 => toB64(u8).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const fromB64url = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return fromB64(s); };
+const canZip = (() => {
+  try { new CompressionStream('deflate-raw'); new DecompressionStream('deflate-raw'); return true; } catch { return false; }
+})();
+async function pipeBytes(u8, stream) {
+  return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer());
+}
+
+/* ---------- crypto ---------- */
 async function deriveKey(pin, salt, iter) {
   const base = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
   return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: iter, hash: 'SHA-256' },
     base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
 async function sealData(key, salt, iter, data) {
+  const json = enc.encode(JSON.stringify(data));
+  let pt = json, z = null;
+  if (canZip) { try { pt = await pipeBytes(json, new CompressionStream('deflate-raw')); z = 'deflate-raw'; } catch { pt = json; } }
   const iv = crypto.getRandomValues(new Uint8Array(12));
-  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(JSON.stringify(data)));
-  return { app: 'passvault', v: 1, kdf: { name: 'PBKDF2', hash: 'SHA-256', iter, salt: toB64(salt) }, iv: toB64(iv), ct: toB64(ct) };
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, pt);
+  const blob = { app: 'passvault', v: 1, kdf: { name: 'PBKDF2', hash: 'SHA-256', iter, salt: toB64(salt) }, iv: toB64(iv), ct: toB64(ct) };
+  if (z) blob.z = z;
+  return blob;
 }
 async function openBlob(blob, pin) {
   const salt = fromB64(blob.kdf.salt);
   const key = await deriveKey(pin, salt, blob.kdf.iter);
-  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(blob.iv) }, key, fromB64(blob.ct));
+  let pt = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(blob.iv) }, key, fromB64(blob.ct)));
+  if (blob.z) {
+    if (!canZip) throw new Error('nozip');
+    pt = await pipeBytes(pt, new DecompressionStream('deflate-raw'));
+  }
   return { key, salt, iter: blob.kdf.iter, data: JSON.parse(dec.decode(pt)) };
 }
 function validBlob(b) {
   return !!b && b.app === 'passvault' && b.v === 1 && b.kdf && typeof b.kdf.salt === 'string' &&
     Number.isInteger(b.kdf.iter) && b.kdf.iter >= 100000 && b.kdf.iter <= 5000000 &&
-    typeof b.iv === 'string' && typeof b.ct === 'string';
+    typeof b.iv === 'string' && typeof b.ct === 'string' && (b.z === undefined || b.z === 'deflate-raw');
+}
+// Compact binary form for QR codes: "PV" 1 flags iter(4) salt(16) iv(12) ciphertext
+function packBlob(b) {
+  const salt = fromB64(b.kdf.salt), iv = fromB64(b.iv), ct = fromB64(b.ct);
+  if (salt.length !== 16 || iv.length !== 12) throw new Error('shape');
+  const out = new Uint8Array(36 + ct.length);
+  out[0] = 0x50; out[1] = 0x56; out[2] = 1; out[3] = b.z ? 1 : 0;
+  new DataView(out.buffer).setUint32(4, b.kdf.iter);
+  out.set(salt, 8); out.set(iv, 24); out.set(ct, 36);
+  return out;
+}
+function unpackBlob(u8) {
+  if (u8.length < 52 || u8[0] !== 0x50 || u8[1] !== 0x56 || u8[2] !== 1) return null;
+  const b = { app: 'passvault', v: 1,
+    kdf: { name: 'PBKDF2', hash: 'SHA-256', iter: new DataView(u8.buffer, u8.byteOffset).getUint32(4), salt: toB64(u8.slice(8, 24)) },
+    iv: toB64(u8.slice(24, 36)), ct: toB64(u8.slice(36)) };
+  if (u8[3] & 1) b.z = 'deflate-raw';
+  return b;
+}
+
+/* ---------- data model ---------- */
+const str = v => (typeof v === 'string' ? v : '');
+const newId = () => (crypto.randomUUID ? crypto.randomUUID() : toB64url(crypto.getRandomValues(new Uint8Array(12))));
+function normRecord(r) {
+  const now = new Date().toISOString();
+  const rec = { id: str(r.id) || newId(), name: str(r.name) || 'Untitled', password: str(r.password), url: str(r.url),
+    category: str(r.category).trim(), notes: str(r.notes), created: str(r.created) || now, updated: str(r.updated) || now };
+  if ('email' in r || 'sameAsEmail' in r) {
+    rec.email = str(r.email); rec.username = str(r.username); rec.sameAsEmail = !!r.sameAsEmail && !!rec.email;
+  } else {
+    const u = str(r.username).trim();  // records from the first version had one "username" field
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(u)) { rec.email = u; rec.username = ''; rec.sameAsEmail = true; }
+    else { rec.email = ''; rec.username = u; rec.sameAsEmail = false; }
+  }
+  rec.details = (Array.isArray(r.details) ? r.details : []).filter(d => d && typeof d === 'object')
+    .map(d => ({ label: str(d.label).trim() || 'Detail', value: str(d.value), hidden: !!d.hidden })).filter(d => d.value.trim());
+  return rec;
 }
 function normalize(d) {
-  const recs = Array.isArray(d && d.records) ? d.records : [];
-  const str = v => (typeof v === 'string' ? v : '');
-  return { records: recs.filter(r => r && typeof r === 'object').map(r => ({
-    id: str(r.id) || newId(), name: str(r.name) || 'Untitled', username: str(r.username), password: str(r.password),
-    url: str(r.url), category: str(r.category), notes: str(r.notes),
-    created: str(r.created) || new Date().toISOString(), updated: str(r.updated) || new Date().toISOString()
-  })) };
+  const cats = Array.isArray(d && d.categories) ? d.categories.filter(c => typeof c === 'string' && c.trim()).map(c => c.trim()) : [];
+  return { schema: 2, categories: [...new Map(cats.map(c => [c.toLowerCase(), c])).values()],
+    records: (Array.isArray(d && d.records) ? d.records : []).filter(r => r && typeof r === 'object').map(normRecord) };
 }
-const newId = () => (crypto.randomUUID ? crypto.randomUUID() : toB64(crypto.getRandomValues(new Uint8Array(12))));
-async function save() {
+async function persist() {
   const blob = await sealData(S.key, S.salt, S.iter, S.data);
   try { store.set(KEY, JSON.stringify(blob)); }
   catch (e) { toast("Couldn't save. This browser's storage is full or blocked."); throw e; }
-  const m = meta(); m.dirty = true; setMeta(m);
+  return blob;
 }
+async function save() { await persist(); setMeta({ dirty: true }); }
 
 /* ---------- failed-attempt delay ---------- */
 const fails = () => Object.assign({ n: 0, until: 0 }, readJSON(FAILS) || {});
@@ -404,6 +597,7 @@ function showLock(mode, msg = '', isErr = false) {
   setMsg(msg || (mode === 'setup1' ? "You'll enter it every time you open this page." : ''), isErr);
   paintSlots();
   $('restoreFromLock').hidden = mode !== 'setup1';
+  $('scanFromLock').hidden = !(mode === 'setup1' || (mode === 'unlock' && qrPending()));
   $('cancelChange').hidden = !mode.startsWith('change');
   $('lock').hidden = false;
   setKeypad(!S.busy);
@@ -456,7 +650,12 @@ async function tryUnlock(code) {
   if (!validBlob(blob)) return showLock('setup1');
   setBusy(true, 'Unlocking…');
   let r;
-  try { r = await openBlob(blob, code); } catch { setBusy(false); setMsg(''); return wrongCode(); }
+  try { r = await openBlob(blob, code); }
+  catch (e) {
+    setBusy(false); S.entry = ''; paintSlots();
+    if (e && e.message === 'nozip') return setMsg('This browser is too old to open this vault. Update it and try again.', true);
+    setMsg(''); return wrongCode();
+  }
   clearFails();
   S.key = r.key; S.salt = r.salt; S.iter = r.iter; S.data = normalize(r.data);
   setBusy(false);
@@ -467,8 +666,8 @@ async function createVault(code) {
   try {
     S.salt = crypto.getRandomValues(new Uint8Array(16)); S.iter = ITER;
     S.key = await deriveKey(code, S.salt, S.iter);
-    S.data = { records: [] };
-    await save();
+    S.data = normalize({});
+    await persist();
     setMeta({ lastBackup: null, dirty: false });
     clearFails();
   } catch {
@@ -480,9 +679,8 @@ async function createVault(code) {
   toast('Vault ready. Your passcode now opens this page.');
 }
 async function verifyCurrent(code) {
-  const blob = readJSON(KEY);
   setBusy(true, 'Checking…');
-  try { await openBlob(blob, code); } catch { setBusy(false); setMsg(''); return wrongCode(); }
+  try { await openBlob(readJSON(KEY), code); } catch { setBusy(false); setMsg(''); return wrongCode(); }
   clearFails(); setBusy(false);
   showLock('change1');
 }
@@ -490,12 +688,12 @@ async function rekey(code) {
   setBusy(true, 'Saving…');
   try {
     const salt = crypto.getRandomValues(new Uint8Array(16));
-    const key = await deriveKey(code, salt, ITER);
-    S.key = key; S.salt = salt; S.iter = ITER;
+    S.key = await deriveKey(code, salt, ITER); S.salt = salt; S.iter = ITER;
     await save();
   } catch { setBusy(false); return showLock('change1', "Couldn't save the new passcode. Try again.", true); }
   setBusy(false);
   $('lock').hidden = true;
+  render();
   toast('Passcode changed. Older backups still open with the old one.');
 }
 function startChange() { closeDialogs(); showLock('change0'); }
@@ -506,23 +704,24 @@ function openApp() {
   $('lock').hidden = true;
   $('app').hidden = false;
   S.entry = ''; S.tmp = '';
-  S.lastActive = Date.now();
+  S.sort = meta().sort; $('sort').value = S.sort; if (!$('sort').value) { S.sort = 'name'; $('sort').value = 'name'; }
+  touch();
   render();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 }
 function lock(msg = '') {
   S.key = null; S.salt = null; S.data = null; S.editing = null;
   S.open.clear(); S.revealed.clear(); S.filter = 'All';
-  closeDialogs();
-  $('list').replaceChildren(); $('chips').replaceChildren();
-  $('search').value = '';
+  closeDialogs(); closeSheet();
+  $('list').replaceChildren(); $('chips').replaceChildren(); $('detailRows').replaceChildren(); $('catManage').replaceChildren();
+  ['fName', 'fEmail', 'fUser', 'fPass', 'fUrl', 'fNotes', 'fCatNew', 'search'].forEach(id => { $(id).value = ''; });
   $('app').hidden = true;
-  showLock(readJSON(KEY) ? 'unlock' : 'setup1', msg);
+  showLock(validBlob(readJSON(KEY)) ? 'unlock' : 'setup1', msg);
 }
 function closeDialogs() { document.querySelectorAll('dialog[open]').forEach(d => d.close()); }
 const unlocked = () => !!S.key && !!S.data;
 
-/* ---------- rendering ---------- */
+/* ---------- helpers ---------- */
 function el(tag, attrs, ...kids) {
   const n = document.createElement(tag);
   if (attrs) for (const [k, v] of Object.entries(attrs)) {
@@ -532,28 +731,55 @@ function el(tag, attrs, ...kids) {
   for (const k of kids) if (k != null && k !== false) n.append(k);
   return n;
 }
-const sorted = () => S.data.records.slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
-function categories() { return [...new Set(S.data.records.map(r => r.category.trim()).filter(Boolean))].sort((a, b) => a.localeCompare(b)); }
+const displaySite = url => str(url).trim().replace(/^[a-z][a-z0-9+.-]*:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '');
+const loginOf = r => (r.sameAsEmail ? r.email : (r.username || r.email));
 function safeHref(url) {
-  const u = url.trim(); if (!u) return null;
-  const withScheme = /^[a-z][a-z0-9+.-]*:/i.test(u) ? u : 'https://' + u;
-  try { const p = new URL(withScheme); return (p.protocol === 'https:' || p.protocol === 'http:') ? p.href : null; } catch { return null; }
+  const u = str(url).trim(); if (!u || /\s/.test(u)) return null;
+  let w;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(u)) w = u;
+  else if (/^[^/?#]+\.[a-z]{2,}(?:[/:?#]|$)/i.test(u)) w = 'https://' + u;
+  else return null;
+  try { const p = new URL(w); return (p.protocol === 'https:' || p.protocol === 'http:') ? p.href : null; } catch { return null; }
 }
 function fmtDate(iso) {
   const d = new Date(iso); if (isNaN(d)) return '';
   return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
+function uniqCats(list) {
+  const m = new Map();
+  for (const c of list) { const t = str(c).trim(); if (t && !m.has(t.toLowerCase())) m.set(t.toLowerCase(), t); }
+  return [...m.values()];
+}
+const otherLast = (a, b) => (a === 'Other') - (b === 'Other') || cmp(a, b);
+function allCategories() {
+  return uniqCats([...DEFAULT_CATS, ...S.data.categories, ...S.data.records.map(r => r.category)]).sort(otherLast);
+}
+const usedCategories = () => uniqCats(S.data.records.map(r => r.category)).sort(otherLast);
+function sortedRecords() {
+  const recs = S.data.records.slice();
+  if (S.sort === 'name-desc') recs.sort((a, b) => cmp(b.name, a.name));
+  else if (S.sort === 'site') recs.sort((a, b) => {
+    const x = displaySite(a.url), y = displaySite(b.url);
+    if (!x !== !y) return x ? -1 : 1;
+    return cmp(x, y) || cmp(a.name, b.name);
+  });
+  else if (S.sort === 'updated') recs.sort((a, b) => b.updated.localeCompare(a.updated));
+  else recs.sort((a, b) => cmp(a.name, b.name));
+  return recs;
+}
+
+/* ---------- rendering ---------- */
 function render() {
   if (!unlocked()) return;
-  const all = sorted();
+  const all = sortedRecords();
   const q = $('search').value.trim().toLowerCase();
-  const cats = categories();
-  if (S.filter !== 'All' && !cats.includes(S.filter)) S.filter = 'All';
+  const cats = usedCategories();
+  if (S.filter !== 'All' && !cats.some(c => c.toLowerCase() === S.filter.toLowerCase())) S.filter = 'All';
 
   $('count').textContent = all.length ? `${all.length} ${all.length === 1 ? 'account' : 'accounts'}` : '';
 
   const chips = $('chips'); chips.replaceChildren();
-  if (cats.length > 1 || (cats.length === 1 && all.some(r => !r.category.trim()))) {
+  if (cats.length > 1 || (cats.length === 1 && all.some(r => !r.category))) {
     for (const c of ['All', ...cats]) {
       chips.append(el('button', { class: 'chip', type: 'button', 'aria-pressed': String(S.filter === c),
         onclick: () => { S.filter = c; render(); } }, c));
@@ -561,47 +787,63 @@ function render() {
   }
   chips.hidden = !chips.children.length;
 
-  const shown = all.filter(r => (S.filter === 'All' || r.category.trim() === S.filter) &&
-    (!q || [r.name, r.username, r.url, r.category, r.notes].some(v => v.toLowerCase().includes(q))));
+  const hay = r => [r.name, r.url, r.email, r.username, r.category, r.notes,
+    ...r.details.map(d => d.label), ...r.details.filter(d => !d.hidden).map(d => d.value)];
+  const shown = all.filter(r => (S.filter === 'All' || r.category.toLowerCase() === S.filter.toLowerCase()) &&
+    (!q || hay(r).some(v => v.toLowerCase().includes(q))));
 
   const list = $('list'); list.replaceChildren(...shown.map(rowEl));
   list.hidden = !shown.length;
   $('empty').hidden = all.length > 0;
   $('noMatch').hidden = !(all.length && !shown.length);
   if (all.length && !shown.length) $('noMatch').textContent = q ? `Nothing matches “${$('search').value.trim()}”.` : 'No accounts in this category.';
-
-  const m = meta();
-  $('backupNote').hidden = !(m.dirty && all.length);
+  $('backupNote').hidden = !(meta().dirty && all.length);
 }
 function rowEl(r) {
-  const isOpen = S.open.has(r.id);
-  const did = 'd-' + r.id;
-  const head = el('button', { class: 'row-head', type: 'button', 'aria-expanded': String(isOpen), 'aria-controls': did,
-    onclick: () => { S.open.has(r.id) ? (S.open.delete(r.id), S.revealed.delete(r.id)) : S.open.add(r.id); render(); } },
+  const isOpen = S.open.has(r.id), did = 'd-' + r.id, site = displaySite(r.url);
+  const head = el('button', { class: 'row-head' + (site ? '' : ' nosite'), type: 'button', 'aria-expanded': String(isOpen), 'aria-controls': did,
+    onclick: () => {
+      if (S.open.has(r.id)) { S.open.delete(r.id); [...S.revealed].forEach(k => { if (k.startsWith(r.id)) S.revealed.delete(k); }); }
+      else S.open.add(r.id);
+      render();
+    } },
     el('span', { class: 'r-name' }, r.name),
-    el('span', { class: 'r-user' }, r.username),
-    el('span', { class: 'r-tag' }, r.category.trim() ? el('span', { class: 'tag' }, r.category.trim()) : null));
+    site ? el('span', { class: 'r-site' }, site) : null,
+    el('span', { class: 'r-login' }, loginOf(r)),
+    el('span', { class: 'r-tag' }, r.category ? el('span', { class: 'tag' }, r.category) : null));
   const li = el('li', { class: 'row' }, head);
   if (isOpen) li.append(detailEl(r, did));
   return li;
 }
 function detailEl(r, did) {
-  const shown = S.revealed.has(r.id);
   const dl = el('dl', { class: 'fields' });
   const add = (label, ...dd) => dl.append(el('dt', null, label), el('dd', null, ...dd));
+  const copyBtn = (text, label) => el('button', { class: 'btn small', type: 'button', onclick: () => copy(text, label) }, 'Copy');
+  const secret = (key, text, label) => {
+    const shown = S.revealed.has(key);
+    return [
+      shown ? el('span', { class: 'val mono notes' }, text) : el('span', { class: 'val masked', 'aria-label': 'Hidden' }, '••••••••••'),
+      el('button', { class: 'btn small', type: 'button', onclick: () => { shown ? S.revealed.delete(key) : S.revealed.add(key); render(); } }, shown ? 'Hide' : 'Show'),
+      copyBtn(text, label)
+    ];
+  };
 
-  if (r.username) add('Username', el('span', { class: 'val' }, r.username),
-    el('button', { class: 'btn small', type: 'button', onclick: () => copy(r.username, 'Username') }, 'Copy'));
-  if (r.password) add('Password',
-    shown ? el('span', { class: 'val mono' }, r.password) : el('span', { class: 'val masked', 'aria-label': 'Hidden password' }, '••••••••••'),
-    el('button', { class: 'btn small', type: 'button', onclick: () => { shown ? S.revealed.delete(r.id) : S.revealed.add(r.id); render(); } }, shown ? 'Hide' : 'Show'),
-    el('button', { class: 'btn small', type: 'button', onclick: () => copy(r.password, 'Password') }, 'Copy'));
+  if (r.sameAsEmail) add('Email / username', el('span', { class: 'val' }, r.email), copyBtn(r.email, 'Email'));
+  else {
+    if (r.email) add('Email', el('span', { class: 'val' }, r.email), copyBtn(r.email, 'Email'));
+    if (r.username) add('Username', el('span', { class: 'val' }, r.username), copyBtn(r.username, 'Username'));
+  }
+  if (r.password) add('Password', ...secret(r.id + ':pw', r.password, 'Password'));
   if (r.url) {
     const href = safeHref(r.url);
-    add('Website', el('span', { class: 'val' }, href ? el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, r.url) : r.url));
+    add('Website or tool', el('span', { class: 'val' }, href ? el('a', { href, target: '_blank', rel: 'noopener noreferrer' }, r.url) : r.url));
   }
+  r.details.forEach((d, i) => {
+    if (d.hidden) add(d.label, ...secret(r.id + ':d' + i, d.value, d.label));
+    else add(d.label, el('span', { class: 'val notes' }, d.value), copyBtn(d.value, d.label));
+  });
   if (r.notes) add('Notes', el('span', { class: 'val notes' }, r.notes));
-  if (!dl.children.length) add('Details', el('span', { class: 'val' }, 'Nothing saved yet. Edit to add a username or password.'));
+  if (!dl.children.length) add('Details', el('span', { class: 'val' }, 'Nothing saved yet. Edit to add a login or password.'));
 
   const actions = el('div', { class: 'detail-actions' },
     el('button', { class: 'btn small', type: 'button', onclick: () => openEditor(r.id) }, 'Edit'),
@@ -610,9 +852,82 @@ function detailEl(r, did) {
   return el('div', { class: 'row-detail', id: did }, dl, actions);
 }
 
+/* ---------- categories ---------- */
+async function addCategory(name) {
+  const t = str(name).trim();
+  if (!t) return null;
+  const existing = allCategories().find(c => c.toLowerCase() === t.toLowerCase());
+  if (existing) return existing;
+  S.data.categories.push(t);
+  try { await save(); } catch { return null; }
+  toast(`Category “${t}” added`);
+  return t;
+}
+function fillCatSelect(current) {
+  const cats = allCategories();
+  const sel = $('fCat');
+  sel.replaceChildren(el('option', { value: '' }, 'No category'), ...cats.map(c => el('option', { value: c }, c)),
+    el('option', { value: '__new' }, 'New category…'));
+  sel.value = (current && cats.find(c => c.toLowerCase() === current.toLowerCase())) || '';
+  $('newCatRow').hidden = true; $('fCatNew').value = '';
+}
+async function addCatFromEditor() {
+  const t = await addCategory($('fCatNew').value);
+  if (!t) { $('fCatNew').focus(); return; }
+  fillCatSelect(t);
+}
+function paintCatManage() {
+  const ul = $('catManage');
+  const counts = new Map();
+  S.data.records.forEach(r => { if (r.category) counts.set(r.category.toLowerCase(), (counts.get(r.category.toLowerCase()) || 0) + 1); });
+  const customs = uniqCats([...S.data.categories, ...S.data.records.map(r => r.category)])
+    .filter(c => !DEFAULT_CATS.some(d => d.toLowerCase() === c.toLowerCase())).sort(cmp);
+  ul.replaceChildren(...customs.map(c => {
+    const n = counts.get(c.toLowerCase()) || 0;
+    return el('li', null, el('span', null, c), el('span', { class: 'muted' }, n ? `${n} ${n === 1 ? 'account' : 'accounts'}` : 'Not used yet'),
+      el('button', { class: 'btn small', type: 'button', disabled: n > 0, title: n ? 'Move its accounts to another category first' : null,
+        onclick: async () => {
+          S.data.categories = S.data.categories.filter(x => x.toLowerCase() !== c.toLowerCase());
+          try { await save(); } catch { return; }
+          paintCatManage(); render(); toast(`Category “${c}” removed`);
+        } }, 'Remove'));
+  }));
+  if (!customs.length) ul.append(el('li', { class: 'muted' }, 'No categories of your own yet.'));
+}
+
 /* ---------- editing ---------- */
 function setPassVisible(v) {
-  const f = $('fPass'); f.type = v ? 'text' : 'password'; $('togglePass').textContent = v ? 'Hide' : 'Show';
+  $('fPass').type = v ? 'text' : 'password'; $('togglePass').textContent = v ? 'Hide' : 'Show';
+}
+function syncSame() { $('userField').hidden = $('fSame').checked; }
+function detailRow(d) {
+  const sel = el('select', { class: 'dlabel', 'aria-label': 'Detail label' },
+    ...DETAIL_LABELS.map(l => el('option', { value: l }, l)), el('option', { value: '__custom' }, 'Custom label…'));
+  const custom = el('input', { class: 'dcustom', placeholder: 'Label name', 'aria-label': 'Custom label', autocomplete: 'off' });
+  const val = el('textarea', { class: 'dval', rows: '1', 'aria-label': 'Detail value', spellcheck: 'false', autocapitalize: 'off', autocomplete: 'off' });
+  const hideBox = el('input', { type: 'checkbox' });
+  const row = el('div', { class: 'drow' },
+    el('div', { class: 'dlabel-wrap' }, sel, custom), val,
+    el('div', { class: 'drow-tools' },
+      el('label', { class: 'dhide' }, hideBox, 'Hidden'),
+      el('button', { class: 'btn small ghost', type: 'button', onclick: () => row.remove() }, 'Remove')));
+  if (d) {
+    if (DETAIL_LABELS.includes(d.label)) { sel.value = d.label; custom.hidden = true; }
+    else { sel.value = '__custom'; custom.value = d.label; }
+    val.value = d.value; hideBox.checked = d.hidden;
+  } else { sel.value = DETAIL_LABELS[0]; custom.hidden = true; hideBox.checked = false; }
+  sel.addEventListener('change', () => {
+    const c = sel.value === '__custom'; custom.hidden = !c;
+    if (c) custom.focus(); else hideBox.checked = SENSITIVE.has(sel.value);
+  });
+  return row;
+}
+function readDetails() {
+  return [...$('detailRows').children].map(row => {
+    const sel = row.querySelector('.dlabel');
+    const label = sel.value === '__custom' ? (row.querySelector('.dcustom').value.trim() || 'Detail') : sel.value;
+    return { label, value: row.querySelector('.dval').value.replace(/\s+$/, ''), hidden: row.querySelector('.dhide input').checked };
+  }).filter(d => d.value.trim());
 }
 function openEditor(id) {
   if (!unlocked()) return;
@@ -620,14 +935,15 @@ function openEditor(id) {
   S.editing = r ? r.id : null;
   $('editTitle').textContent = r ? 'Edit account' : 'Add account';
   $('fName').value = r ? r.name : '';
+  $('fEmail').value = r ? r.email : '';
+  $('fSame').checked = r ? r.sameAsEmail : false;
   $('fUser').value = r ? r.username : '';
   $('fPass').value = r ? r.password : '';
   $('fUrl').value = r ? r.url : '';
-  $('fCat').value = r ? r.category : '';
   $('fNotes').value = r ? r.notes : '';
   $('nameErr').hidden = true;
-  setPassVisible(true);
-  const dl = $('catList'); dl.replaceChildren(...[...new Set([...categories(), ...DEFAULT_CATS])].map(c => el('option', { value: c })));
+  syncSame(); setPassVisible(true); fillCatSelect(r ? r.category : '');
+  $('detailRows').replaceChildren(...(r ? r.details.map(detailRow) : []));
   $('editDlg').showModal();
   $('fName').focus();
 }
@@ -636,9 +952,14 @@ async function submitEditor(e) {
   if (!unlocked()) return;
   const name = $('fName').value.trim();
   if (!name) { $('nameErr').hidden = false; $('fName').focus(); return; }
+  let category = $('fCat').value;
+  if (category === '__new') category = (await addCategory($('fCatNew').value)) || '';
+  const email = $('fEmail').value.trim();
+  const same = $('fSame').checked && !!email;
   const now = new Date().toISOString();
-  const fields = { name, username: $('fUser').value.trim(), password: $('fPass').value, url: $('fUrl').value.trim(),
-    category: $('fCat').value.trim(), notes: $('fNotes').value.replace(/\s+$/, '') };
+  const fields = { name, email, sameAsEmail: same, username: same ? '' : $('fUser').value.trim(), password: $('fPass').value,
+    url: $('fUrl').value.trim(), category, details: readDetails(), notes: $('fNotes').value.replace(/\s+$/, '') };
+  const wasEditing = !!S.editing;
   let id = S.editing;
   if (id) {
     const r = S.data.records.find(x => x.id === id);
@@ -649,16 +970,15 @@ async function submitEditor(e) {
   }
   try { await save(); } catch { return; }
   $('editDlg').close();
-  S.open = new Set([id]); S.revealed.clear();
+  S.open = new Set([id]); S.revealed.clear(); S.editing = null;
   render();
-  toast(S.editing ? 'Account saved' : 'Account added');
-  S.editing = null;
+  toast(wasEditing ? 'Account saved' : 'Account added');
 }
 async function removeRecord(id) {
   const r = S.data.records.find(x => x.id === id); if (!r) return;
   if (!confirm(`Delete ${r.name}? This can't be undone.`)) return;
   S.data.records = S.data.records.filter(x => x.id !== id);
-  S.open.delete(id); S.revealed.delete(id);
+  S.open.delete(id);
   try { await save(); } catch { return; }
   render();
   toast(`${r.name} deleted`);
@@ -681,7 +1001,7 @@ function generatePassword(len = 20) {
 let toastTimer = null;
 function toast(text) {
   const t = $('toast'); t.textContent = text; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
 }
 async function copy(text, label) {
   let ok = false;
@@ -694,33 +1014,42 @@ async function copy(text, label) {
   toast(ok ? `${label} copied` : `Couldn't copy. Use Show and copy it by hand.`);
 }
 
-/* ---------- backup / restore / erase ---------- */
+/* ---------- backup file ---------- */
 function paintLastBackup() {
   const m = meta();
   $('lastBackup').textContent = m.lastBackup ? `Last backup: ${fmtDate(m.lastBackup)}${m.dirty ? ', with changes since then.' : '.'}` : 'No backup made yet.';
 }
+function dateStamp(d = new Date()) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 function downloadBackup() {
   const raw = store.get(KEY); if (!raw || !unlocked()) return;
-  const d = new Date();
-  const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const url = URL.createObjectURL(new Blob([raw], { type: 'application/json' }));
-  const a = el('a', { href: url, download: `accounts-backup-${stamp}.json` });
+  const a = el('a', { href: url, download: `accounts-backup-${dateStamp()}.json` });
   document.body.append(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 4000);
-  setMeta({ lastBackup: d.toISOString(), dirty: false });
+  setMeta({ lastBackup: new Date().toISOString(), dirty: false });
   paintLastBackup(); render();
   toast('Backup downloaded');
+}
+function replaceVault(blob, msg) {
+  if (validBlob(readJSON(KEY))) {
+    const q = unlocked()
+      ? (S.data.records.length ? `Replace the ${S.data.records.length} accounts in this browser with the backup? Anything not in the backup will be lost.` : null)
+      : 'This browser already has a vault. Replace it with the backup? The one here now will be deleted.';
+    if (q && !confirm(q)) return false;
+  }
+  try { store.set(KEY, JSON.stringify(blob)); } catch { toast("Couldn't save the backup in this browser."); return false; }
+  setMeta({ lastBackup: new Date().toISOString(), dirty: false });
+  clearFails();
+  lock(msg);
+  return true;
 }
 async function restoreFrom(file) {
   let blob = null;
   try { blob = JSON.parse(await file.text()); } catch {}
   if (!validBlob(blob)) { toast("That file isn't an Accounts backup."); return; }
-  if (unlocked() && S.data.records.length &&
-      !confirm(`Replace the ${S.data.records.length} accounts in this browser with the backup? Anything not in the backup will be lost.`)) return;
-  try { store.set(KEY, JSON.stringify(blob)); } catch { toast("Couldn't save the backup in this browser."); return; }
-  setMeta({ lastBackup: new Date().toISOString(), dirty: false });
-  clearFails();
-  lock('Backup restored. Enter the passcode it was saved with.');
+  replaceVault(blob, 'Backup restored. Enter the passcode it was saved with.');
 }
 function eraseVault() {
   const n = S.data ? S.data.records.length : 0;
@@ -729,16 +1058,206 @@ function eraseVault() {
   lock('Vault erased. Choose a passcode to start a new one.');
 }
 
+/* ---------- libraries (loaded only when needed, integrity-checked) ---------- */
+const libLoads = {};
+function loadLib(name) {
+  const L = LIBS[name];
+  if (window[L.global]) return Promise.resolve(window[L.global]);
+  if (!libLoads[name]) libLoads[name] = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = L.src; s.integrity = L.integrity; s.crossOrigin = 'anonymous';
+    s.onload = () => (window[L.global] ? res(window[L.global]) : rej(new Error('lib')));
+    s.onerror = () => { delete libLoads[name]; s.remove(); rej(new Error('lib')); };
+    document.head.append(s);
+  });
+  return libLoads[name];
+}
+function startKeepAlive() { clearInterval(S.keepAlive); S.keepAlive = setInterval(touch, 5000); touch(); }
+function stopKeepAlive() { if (!document.querySelector('#qrDlg[open], #scanDlg[open]') && $('printSheet').hidden) { clearInterval(S.keepAlive); S.keepAlive = null; } }
+
+/* ---------- QR export ---------- */
+function randCode(n) { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789'; let s = ''; while (s.length < n) s += a[randInt(a.length)]; return s; }
+async function buildQrCodes() {
+  let blob = readJSON(KEY);
+  if (!validBlob(blob) || (canZip && !blob.z)) blob = await persist();
+  const data = toB64url(packBlob(blob));
+  const id = randCode(4), n = Math.max(1, Math.ceil(data.length / QR_CHUNK));
+  const base = location.href.split('#')[0];
+  return Array.from({ length: n }, (_, i) => `${base}#pv=${id}.${i + 1}.${n}.${data.slice(i * QR_CHUNK, (i + 1) * QR_CHUNK)}`);
+}
+function drawQr(canvas, text, cssPx) {
+  const q = window.qrcode(0, 'M'); q.addData(text, 'Byte'); q.make();
+  const n = q.getModuleCount(), quiet = 4, total = n + quiet * 2;
+  const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+  const scale = Math.max(2, Math.floor(cssPx * dpr / total));
+  canvas.width = canvas.height = total * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+  canvas.style.width = canvas.style.height = (canvas.width / dpr) + 'px';
+}
+async function showQr() {
+  if (!unlocked()) return;
+  let codes;
+  try { await loadLib('qrcode'); codes = await buildQrCodes(); }
+  catch { toast("Couldn't make the QR code. Check your connection and try again."); return; }
+  closeDialogs();
+  S.qr = { codes, i: 0, paused: false, timer: null };
+  $('qrHelp').textContent = codes.length > 1
+    ? `Your vault needs ${codes.length} codes. They change every second. On the other device, open this page and choose Scan QR code; it collects them in any order.`
+    : 'On the other device, open this page and choose Scan QR code. A phone camera app can also scan it and open the page.';
+  $('qrDlg').showModal();
+  paintQr(); cycleQr(); startKeepAlive();
+}
+function paintQr() {
+  const { codes, i, paused } = S.qr;
+  drawQr($('qrCanvas'), codes[i], Math.min(360, window.innerWidth - 80));
+  $('qrCount').textContent = codes.length > 1 ? `Code ${i + 1} of ${codes.length}` : 'One code holds everything';
+  $('qrCtrls').hidden = codes.length < 2;
+  $('qrPause').textContent = paused ? 'Play' : 'Pause';
+}
+function cycleQr() {
+  clearInterval(S.qr.timer);
+  if (S.qr.codes.length > 1 && !S.qr.paused) S.qr.timer = setInterval(() => { S.qr.i = (S.qr.i + 1) % S.qr.codes.length; paintQr(); }, QR_FRAME_MS);
+}
+function openSheet() {
+  if (!S.qr) return;
+  const codes = S.qr.codes, made = new Date();
+  $('qrDlg').close();
+  const grid = el('div', { class: 'sheet-grid' });
+  codes.forEach((c, i) => { const cv = el('canvas'); drawQr(cv, c, 230); grid.append(el('figure', null, cv, el('figcaption', null, `Code ${i + 1} of ${codes.length}`))); });
+  $('sheetBody').replaceChildren(
+    el('h1', null, 'Accounts backup'),
+    el('p', null, `Made ${fmtDate(made.toISOString())}. To restore, open Accounts, choose Scan QR code and scan ${codes.length > 1 ? `all ${codes.length} codes, in any order` : 'the code'}. It opens with the passcode that was in use on that day.`),
+    el('p', null, 'Keep this page private. Anyone who has it holds a copy of your encrypted vault.'),
+    grid);
+  $('printSheet').hidden = false;
+  startKeepAlive();
+}
+function closeSheet() { $('printSheet').hidden = true; $('sheetBody').replaceChildren(); stopKeepAlive(); }
+
+/* ---------- QR import ---------- */
+const QR_RE = /pv=([A-Za-z0-9]{4})\.(\d{1,4})\.(\d{1,4})\.([A-Za-z0-9_-]+)$/;
+function addQrPart(text) {
+  const m = QR_RE.exec(str(text).trim()); if (!m) return 'bad';
+  const id = m[1], i = +m[2], n = +m[3], chunk = m[4];
+  if (!(n >= 1 && n <= 400 && i >= 1 && i <= n)) return 'bad';
+  let q = readJSON(QRP);
+  if (!q || q.id !== id || q.n !== n || Date.now() - q.t > 30 * 60000) q = { id, n, parts: {}, t: Date.now() };
+  if (q.parts[i] === chunk) return 'dup';
+  q.parts[i] = chunk; q.t = Date.now();
+  try { store.set(QRP, JSON.stringify(q)); } catch {}
+  return 'new';
+}
+function qrProgress() {
+  const q = readJSON(QRP);
+  if (!q || !q.parts || Date.now() - q.t > 30 * 60000) return null;
+  const have = Object.keys(q.parts).length;
+  return { have, n: q.n, done: have >= q.n, q };
+}
+const qrPending = () => { const p = qrProgress(); return !!p && !p.done; };
+function finishQrImport() {
+  const p = qrProgress(); if (!p || !p.done || S.scan.finishing) return;
+  S.scan.finishing = true;
+  let blob = null;
+  try { blob = unpackBlob(fromB64url(Array.from({ length: p.n }, (_, k) => p.q.parts[k + 1]).join(''))); } catch {}
+  store.del(QRP);
+  closeScanner();
+  S.scan.finishing = false;
+  if (!validBlob(blob)) { toast("Those QR codes couldn't be read. Show them again and rescan."); return; }
+  replaceVault(blob, 'Imported from QR code. Enter the passcode it was saved with.');
+}
+function setScanStatus(t) { $('scanStatus').textContent = t; }
+function onScanned(text) {
+  const r = addQrPart(text);
+  if (r === 'bad') { setScanStatus("That QR code isn't from Accounts."); return; }
+  if (r === 'dup') return;
+  if (navigator.vibrate) try { navigator.vibrate(25); } catch {}
+  const p = qrProgress();
+  if (p && p.done) finishQrImport();
+  else if (p) setScanStatus(`Got ${p.have} of ${p.n} codes. Keep the camera on the codes.`);
+}
+async function openScanner() {
+  closeDialogs();
+  S.scan.finishing = false;
+  const p = qrProgress();
+  setScanStatus(p && !p.done ? `Got ${p.have} of ${p.n} codes. Scan the rest.` : 'Point your camera at the QR code.');
+  $('scanDlg').showModal();
+  startKeepAlive();
+  try { await loadLib('jsqr'); } catch { setScanStatus("Couldn't load the scanner. Check your connection and try again."); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { setScanStatus("This browser can't use the camera here. Use a photo instead."); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }); }
+  catch (e) {
+    setScanStatus(e && e.name === 'NotAllowedError'
+      ? 'Camera access is blocked. Allow it in your browser settings, or use a photo instead.'
+      : "Couldn't start the camera. Use a photo instead.");
+    return;
+  }
+  if (!$('scanDlg').open) { stream.getTracks().forEach(t => t.stop()); return; }
+  S.scan.stream = stream;
+  const v = $('scanVideo'); v.srcObject = stream;
+  try { await v.play(); } catch {}
+  scanLoop();
+}
+function scanLoop() {
+  const v = $('scanVideo');
+  const cv = document.createElement('canvas'), ctx = cv.getContext('2d', { willReadFrequently: true });
+  const step = () => {
+    if (!S.scan.stream) return;
+    if (v.readyState >= 2 && v.videoWidth) {
+      const side = Math.min(v.videoWidth, v.videoHeight), sz = Math.min(640, side);
+      cv.width = cv.height = sz;
+      ctx.drawImage(v, (v.videoWidth - side) / 2, (v.videoHeight - side) / 2, side, side, 0, 0, sz, sz);
+      const res = window.jsQR(ctx.getImageData(0, 0, sz, sz).data, sz, sz, { inversionAttempts: 'dontInvert' });
+      if (res && res.data) onScanned(res.data);
+    }
+    if (S.scan.stream) S.scan.timer = setTimeout(step, 110);
+  };
+  step();
+}
+function stopCamera() {
+  clearTimeout(S.scan.timer);
+  if (S.scan.stream) { S.scan.stream.getTracks().forEach(t => t.stop()); S.scan.stream = null; }
+  $('scanVideo').srcObject = null;
+}
+function closeScanner() { stopCamera(); if ($('scanDlg').open) $('scanDlg').close(); }
+async function decodeImageFile(file) {
+  let src;
+  try { src = await createImageBitmap(file); } catch { return null; }
+  for (const max of [1200, 800, 1800]) {
+    const sc = Math.min(1, max / Math.max(src.width, src.height));
+    const w = Math.max(1, Math.round(src.width * sc)), h = Math.max(1, Math.round(src.height * sc));
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(src, 0, 0, w, h);
+    const r = window.jsQR(ctx.getImageData(0, 0, w, h).data, w, h, { inversionAttempts: 'attemptBoth' });
+    if (r && r.data) return r.data;
+  }
+  return null;
+}
+async function scanPhotos(files) {
+  try { await loadLib('jsqr'); } catch { setScanStatus("Couldn't load the scanner. Check your connection and try again."); return; }
+  setScanStatus('Reading…');
+  let found = 0;
+  for (const f of files) {
+    const t = await decodeImageFile(f);
+    if (t) { found++; onScanned(t); }
+    if (!$('scanDlg').open) return;
+  }
+  if (!found) setScanStatus('No QR code found. Try a closer, sharper photo of one code.');
+}
+
 /* ---------- idle lock ---------- */
 function touch() { S.lastActive = Date.now(); }
 function idleCheck() {
-  if ((unlocked() || S.mode.startsWith('change')) && Date.now() - S.lastActive > IDLE_MS) lock('Locked after 5 minutes without use.');
+  if ((unlocked() || S.mode.startsWith('change')) && Date.now() - S.lastActive > IDLE_MS) lock('Locked after 1 minute without use.');
 }
 
 /* ---------- wiring ---------- */
 $('keypad').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) press(b.dataset.k); });
 document.addEventListener('keydown', e => {
-  if ($('lock').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+  if ($('lock').hidden || e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
   if (/^[0-9]$/.test(e.key)) {
     e.preventDefault(); press(e.key);
     const b = $('keypad').querySelector(`[data-k="${e.key}"]`);
@@ -748,16 +1267,29 @@ document.addEventListener('keydown', e => {
 });
 $('cancelChange').addEventListener('click', cancelChange);
 $('restoreFromLock').addEventListener('click', () => $('restoreFile').click());
+$('scanFromLock').addEventListener('click', openScanner);
 $('lockBtn').addEventListener('click', () => lock());
 $('addBtn').addEventListener('click', () => openEditor(null));
 $('emptyAdd').addEventListener('click', () => openEditor(null));
 $('search').addEventListener('input', render);
+$('sort').addEventListener('change', () => { S.sort = $('sort').value; setMeta({ sort: S.sort }); render(); });
 $('editForm').addEventListener('submit', submitEditor);
 $('editCancel').addEventListener('click', () => { $('editDlg').close(); S.editing = null; });
 $('togglePass').addEventListener('click', () => setPassVisible($('fPass').type === 'password'));
 $('genPass').addEventListener('click', () => { $('fPass').value = generatePassword(); setPassVisible(true); });
-$('settingsBtn').addEventListener('click', () => { paintLastBackup(); $('settingsDlg').showModal(); });
+$('fSame').addEventListener('change', syncSame);
+$('fCat').addEventListener('change', () => {
+  const isNew = $('fCat').value === '__new';
+  $('newCatRow').hidden = !isNew;
+  if (isNew) $('fCatNew').focus();
+});
+$('addCatBtn').addEventListener('click', addCatFromEditor);
+$('fCatNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addCatFromEditor(); } });
+$('addDetail').addEventListener('click', () => { const r = detailRow(null); $('detailRows').append(r); r.querySelector('select').focus(); });
+$('settingsBtn').addEventListener('click', () => { paintLastBackup(); paintCatManage(); $('settingsDlg').showModal(); });
 $('setDone').addEventListener('click', () => $('settingsDlg').close());
+$('setCatAdd').addEventListener('click', async () => { if (await addCategory($('setCatNew').value)) { $('setCatNew').value = ''; paintCatManage(); } else $('setCatNew').focus(); });
+$('setCatNew').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('setCatAdd').click(); } });
 $('dlBackup').addEventListener('click', downloadBackup);
 $('backupNow').addEventListener('click', downloadBackup);
 $('restoreBtn').addEventListener('click', () => $('restoreFile').click());
@@ -765,16 +1297,38 @@ $('restoreFile').addEventListener('change', async e => {
   const f = e.target.files && e.target.files[0]; e.target.value = '';
   if (f) { $('settingsDlg').close(); await restoreFrom(f); }
 });
+$('showQrBtn').addEventListener('click', showQr);
+$('scanBtn').addEventListener('click', openScanner);
+$('qrPause').addEventListener('click', () => { S.qr.paused = !S.qr.paused; paintQr(); cycleQr(); });
+$('qrNext').addEventListener('click', () => { S.qr.paused = true; S.qr.i = (S.qr.i + 1) % S.qr.codes.length; paintQr(); cycleQr(); });
+$('qrPrint').addEventListener('click', openSheet);
+$('qrDone').addEventListener('click', () => $('qrDlg').close());
+$('qrDlg').addEventListener('close', () => { if (S.qr) clearInterval(S.qr.timer); if ($('printSheet').hidden) S.qr = null; stopKeepAlive(); });
+$('sheetPrint').addEventListener('click', () => window.print());
+$('sheetClose').addEventListener('click', () => { closeSheet(); S.qr = null; });
+$('scanCancel').addEventListener('click', closeScanner);
+$('scanDlg').addEventListener('close', () => { stopCamera(); stopKeepAlive(); });
+$('scanPhoto').addEventListener('click', () => $('photoFile').click());
+$('photoFile').addEventListener('change', e => { const fs = [...(e.target.files || [])]; e.target.value = ''; if (fs.length) scanPhotos(fs); });
 $('changePin').addEventListener('click', startChange);
 $('eraseBtn').addEventListener('click', eraseVault);
 for (const ev of ['pointerdown', 'keydown', 'touchstart', 'wheel', 'input']) document.addEventListener(ev, touch, { capture: true, passive: true });
-setInterval(idleCheck, 10000);
+setInterval(idleCheck, 5000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) idleCheck(); });
 window.addEventListener('storage', e => {
   if (e.key === KEY && unlocked()) lock('This vault changed in another tab. Unlock again to see the latest.');
 });
 
 /* ---------- start ---------- */
+function takeQrFromLink() {
+  if (!/[#&]pv=/.test(location.hash)) return;
+  const r = addQrPart(location.hash);
+  history.replaceState(null, '', location.pathname + location.search);
+  if (r === 'bad') return setMsg("That link isn't a complete Accounts QR code.", true);
+  const p = qrProgress();
+  if (p && p.done) return finishQrImport();
+  if (p) { $('scanFromLock').hidden = false; setMsg(`Got code ${p.have} of ${p.n}. Choose Scan QR code to scan the rest.`); }
+}
 if (!window.crypto || !crypto.subtle) {
   $('lockPrompt').textContent = 'This browser can’t open the vault';
   setMsg('Open this page over https in a current version of Safari, Chrome, Edge or Firefox.', true);
@@ -785,6 +1339,8 @@ if (!window.crypto || !crypto.subtle) {
   setKeypad(false);
 } else {
   showLock(validBlob(readJSON(KEY)) ? 'unlock' : 'setup1');
+  takeQrFromLink();
+  window.addEventListener('hashchange', takeQrFromLink);
 }
 })();
 </script>
