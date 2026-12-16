@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-DiHprjRZjejuHIkQnZ8VyGgbHsAHGEDDge53MUHvEtc='; style-src 'sha256-pn5yeFQSyAZAAsR+vcV1D/KPInoD1q4yzIH3XJuApPo='; img-src 'self' data:; media-src 'self' blob: mediastream:; manifest-src 'self'; connect-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-t3qo2qKH4RAes52F+RoVnKXgWvFxjQO/d1cNXvIIgbY='; style-src 'sha256-Y6r1csZqlvIjL9SHAuzHtRFvr2CKgn0D8wZM6wnUmok='; img-src 'self' data:; media-src 'self' blob: mediastream:; manifest-src 'self'; connect-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#18222E">
@@ -88,6 +88,12 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;accent-color:v
 .toolbar{display:flex;gap:10px;margin-bottom:14px}
 .toolbar #search{flex:1;min-width:0}
 .toolbar select{width:auto;flex:none}
+.seg{display:inline-flex;flex:none;border:1px solid var(--line);border-radius:8px;background:var(--surface);padding:3px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:6px;padding:4px 10px;display:flex;align-items:center;gap:6px;
+  font-size:14.5px;font-weight:500;color:var(--slate);min-height:34px}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.seg svg{width:16px;height:16px;flex:none}
 .note{background:var(--brass-tint);border-radius:8px;padding:10px 14px;font-size:14.5px;margin:0 0 14px;color:#4A3B14}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
 .chip{border:1px solid var(--line);background:transparent;border-radius:999px;padding:3px 12px;font-size:14px;color:var(--slate);min-height:30px}
@@ -117,6 +123,24 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;accent-color:v
 .val a{color:var(--ink);text-decoration-color:var(--line-2);text-underline-offset:3px}
 .detail-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .updated{color:var(--slate);font-size:13px;margin-left:auto}
+/* Tile view */
+.tiles{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:12px}
+.tile{width:100%;height:100%;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:var(--surface);
+  border:1px solid var(--line);border-radius:12px;padding:14px 14px 13px;min-height:158px}
+.tile:hover{border-color:var(--line-2);background:#FBFCFC}
+.avatar{width:46px;height:46px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:600;font-size:17px;
+  letter-spacing:.03em;flex:none;margin-bottom:12px;background:var(--ink)}
+.avatar.c1{background:#7A5E1F}.avatar.c2{background:#3E5C76}.avatar.c3{background:#4F6B4A}.avatar.c4{background:#6B4A5E}.avatar.c5{background:#8A4B2E}
+.t-name{font-weight:600;max-width:100%;overflow:hidden;overflow-wrap:anywhere;line-height:1.3;margin-bottom:2px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.t-site,.t-login{font-size:14px;color:var(--slate);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-login{margin-bottom:12px}
+.tile .tag{margin-top:auto}
+.view-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.view-head .avatar{margin:0}
+.view-head h2{margin:0;font-size:19px;font-weight:650;overflow-wrap:anywhere}
+.view-sub{margin:2px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:14px;color:var(--slate)}
+#viewBody .row-detail{padding:0;background:none}
+#viewBody .fields{grid-template-columns:132px minmax(0,1fr)}
 .empty{text-align:left;padding:28px 24px;background:var(--surface);border:1px dashed var(--line-2);border-radius:12px}
 .empty h2{font-size:18px;margin:0 0 4px;font-weight:600}
 .empty p{margin:0 0 16px;color:var(--slate);max-width:52ch}
@@ -126,6 +150,11 @@ input[type=checkbox]{width:18px;height:18px;min-height:0;margin:0;accent-color:v
   .toolbar{flex-wrap:wrap}
   .toolbar #search{flex-basis:100%}
   .toolbar select{flex:1;min-width:0}
+  .seg .seg-label{display:none}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .tile{min-height:146px;padding:12px}
+  .avatar{width:42px;height:42px;font-size:16px;margin-bottom:10px}
+  #viewBody .fields{grid-template-columns:1fr}
   .row-head,.row-head.nosite{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"name tag" "login tag" "site tag";padding:11px 14px}
   .r-login{font-size:14px}
   .row-detail{padding:2px 14px 14px}
@@ -258,11 +287,16 @@ dialog::backdrop{background:rgba(24,34,46,.55)}
       <option value="site">Website or tool A–Z</option>
       <option value="updated">Recently updated</option>
     </select>
+    <div id="viewToggle" class="seg" role="group" aria-label="View">
+      <button type="button" data-view="list" aria-pressed="true" aria-label="List view"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3.5h12M2 8h12M2 12.5h12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg><span class="seg-label">List</span></button>
+      <button type="button" data-view="tiles" aria-pressed="false" aria-label="Tile view"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="1.8" width="5.2" height="5.2" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="1.8" width="5.2" height="5.2" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="1.8" y="9" width="5.2" height="5.2" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="9" y="9" width="5.2" height="5.2" rx="1.2" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><span class="seg-label">Tiles</span></button>
+    </div>
     <button id="addBtn" class="btn primary" type="button">Add account</button>
   </div>
   <p id="backupNote" class="note" hidden>Some changes aren't in a backup yet. <button id="backupNow" class="linkbtn" type="button">Download backup</button></p>
   <div id="chips" class="chips" role="group" aria-label="Filter by category"></div>
   <ul id="list" class="list"></ul>
+  <ul id="tiles" class="tiles" hidden></ul>
   <div id="empty" class="empty" hidden>
     <h2>No accounts yet</h2>
     <p>Add the logins you want to keep track of: banks, email, utilities, anything with a password.</p>
@@ -323,6 +357,20 @@ dialog::backdrop{background:rgba(24,34,46,.55)}
       <button class="btn primary" type="submit">Save account</button>
     </div>
   </form>
+</dialog>
+
+<dialog id="viewDlg" aria-labelledby="viewTitle">
+  <div class="dlg">
+    <div class="view-head">
+      <span id="viewAvatar" class="avatar" aria-hidden="true"></span>
+      <div>
+        <h2 id="viewTitle"></h2>
+        <p id="viewSub" class="view-sub"></p>
+      </div>
+    </div>
+    <div id="viewBody"></div>
+    <div class="dlg-actions"><button id="viewClose" class="btn" type="button">Close</button></div>
+  </div>
 </dialog>
 
 <dialog id="settingsDlg" aria-labelledby="setTitle">
@@ -428,7 +476,7 @@ const cmp = (a, b) => a.localeCompare(b, undefined, { sensitivity: 'base', numer
 const S = {
   key: null, salt: null, iter: ITER, data: null,
   mode: 'unlock', entry: '', tmp: '', busy: false,
-  open: new Set(), revealed: new Set(), filter: 'All', editing: null, sort: 'name',
+  open: new Set(), revealed: new Set(), filter: 'All', editing: null, sort: 'name', view: 'list', viewing: null,
   lastActive: Date.now(), qr: null, scan: { stream: null, timer: null, finishing: false }, keepAlive: null
 };
 
@@ -439,7 +487,7 @@ const store = {
   del(k) { try { localStorage.removeItem(k); } catch {} }
 };
 const readJSON = k => { try { return JSON.parse(store.get(k)); } catch { return null; } };
-const meta = () => Object.assign({ lastBackup: null, dirty: false, sort: 'name' }, readJSON(META) || {});
+const meta = () => Object.assign({ lastBackup: null, dirty: false, sort: 'name', view: 'list' }, readJSON(META) || {});
 const setMeta = patch => { try { store.set(META, JSON.stringify(Object.assign(meta(), patch))); } catch {} };
 function storageWorks() {
   try { localStorage.setItem('passvault.t', '1'); localStorage.removeItem('passvault.t'); return true; } catch { return false; }
@@ -705,6 +753,7 @@ function openApp() {
   $('app').hidden = false;
   S.entry = ''; S.tmp = '';
   S.sort = meta().sort; $('sort').value = S.sort; if (!$('sort').value) { S.sort = 'name'; $('sort').value = 'name'; }
+  setView(meta().view, false);
   touch();
   render();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
@@ -713,7 +762,8 @@ function lock(msg = '') {
   S.key = null; S.salt = null; S.data = null; S.editing = null;
   S.open.clear(); S.revealed.clear(); S.filter = 'All';
   closeDialogs(); closeSheet();
-  $('list').replaceChildren(); $('chips').replaceChildren(); $('detailRows').replaceChildren(); $('catManage').replaceChildren();
+  S.viewing = null;
+  $('list').replaceChildren(); $('tiles').replaceChildren(); $('viewBody').replaceChildren(); $('chips').replaceChildren(); $('detailRows').replaceChildren(); $('catManage').replaceChildren();
   ['fName', 'fEmail', 'fUser', 'fPass', 'fUrl', 'fNotes', 'fCatNew', 'search'].forEach(id => { $(id).value = ''; });
   $('app').hidden = true;
   showLock(validBlob(readJSON(KEY)) ? 'unlock' : 'setup1', msg);
@@ -792,12 +842,56 @@ function render() {
   const shown = all.filter(r => (S.filter === 'All' || r.category.toLowerCase() === S.filter.toLowerCase()) &&
     (!q || hay(r).some(v => v.toLowerCase().includes(q))));
 
-  const list = $('list'); list.replaceChildren(...shown.map(rowEl));
-  list.hidden = !shown.length;
+  const tilesOn = S.view === 'tiles';
+  const list = $('list'), tiles = $('tiles');
+  list.replaceChildren(...(tilesOn ? [] : shown.map(rowEl)));
+  tiles.replaceChildren(...(tilesOn ? shown.map(tileEl) : []));
+  list.hidden = tilesOn || !shown.length;
+  tiles.hidden = !tilesOn || !shown.length;
   $('empty').hidden = all.length > 0;
   $('noMatch').hidden = !(all.length && !shown.length);
   if (all.length && !shown.length) $('noMatch').textContent = q ? `Nothing matches “${$('search').value.trim()}”.` : 'No accounts in this category.';
   $('backupNote').hidden = !(meta().dirty && all.length);
+  if (S.viewing && $('viewDlg').open) paintDetail();
+}
+function initials(name) {
+  const words = str(name).trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '?';
+  return words.slice(0, words.length > 1 ? 2 : 1).map(w => Array.from(w)[0]).join('').toUpperCase();
+}
+function avatarClass(name) {
+  let h = 0; for (const ch of str(name).toLowerCase()) h = (h * 31 + ch.codePointAt(0)) >>> 0;
+  return 'avatar c' + (h % 6);
+}
+function tileEl(r) {
+  const site = displaySite(r.url);
+  return el('li', null, el('button', { class: 'tile', type: 'button', 'aria-haspopup': 'dialog', onclick: () => openDetail(r.id) },
+    el('span', { class: avatarClass(r.name), 'aria-hidden': 'true' }, initials(r.name)),
+    el('span', { class: 't-name' }, r.name),
+    site ? el('span', { class: 't-site' }, site) : null,
+    el('span', { class: 't-login' }, loginOf(r) || '\u00a0'),
+    r.category ? el('span', { class: 'tag' }, r.category) : null));
+}
+function setView(v, persistIt = true) {
+  S.view = v === 'tiles' ? 'tiles' : 'list';
+  $('viewToggle').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.view === S.view)));
+  if (persistIt) { setMeta({ view: S.view }); render(); }
+}
+function openDetail(id) {
+  S.viewing = id;
+  [...S.revealed].forEach(k => { if (k.startsWith(id)) S.revealed.delete(k); });
+  paintDetail();
+  if (!$('viewDlg').open) $('viewDlg').showModal();
+}
+function paintDetail() {
+  const r = unlocked() && S.data.records.find(x => x.id === S.viewing);
+  if (!r) { if ($('viewDlg').open) $('viewDlg').close(); return; }
+  const av = $('viewAvatar'); av.className = avatarClass(r.name); av.textContent = initials(r.name);
+  $('viewTitle').textContent = r.name;
+  const site = displaySite(r.url);
+  $('viewSub').replaceChildren(...[site ? el('span', null, site) : null, r.category ? el('span', { class: 'tag' }, r.category) : null].filter(Boolean));
+  $('viewSub').hidden = !site && !r.category;
+  $('viewBody').replaceChildren(detailEl(r, 'v-' + r.id));
 }
 function rowEl(r) {
   const isOpen = S.open.has(r.id), did = 'd-' + r.id, site = displaySite(r.url);
@@ -1272,6 +1366,12 @@ $('lockBtn').addEventListener('click', () => lock());
 $('addBtn').addEventListener('click', () => openEditor(null));
 $('emptyAdd').addEventListener('click', () => openEditor(null));
 $('search').addEventListener('input', render);
+$('viewToggle').addEventListener('click', e => { const b = e.target.closest('button[data-view]'); if (b && b.dataset.view !== S.view) setView(b.dataset.view); });
+$('viewClose').addEventListener('click', () => $('viewDlg').close());
+$('viewDlg').addEventListener('close', () => {
+  if (S.viewing) [...S.revealed].forEach(k => { if (k.startsWith(S.viewing)) S.revealed.delete(k); });
+  S.viewing = null; $('viewBody').replaceChildren();
+});
 $('sort').addEventListener('change', () => { S.sort = $('sort').value; setMeta({ sort: S.sort }); render(); });
 $('editForm').addEventListener('submit', submitEditor);
 $('editCancel').addEventListener('click', () => { $('editDlg').close(); S.editing = null; });
